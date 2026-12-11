@@ -116,8 +116,14 @@ class IdrefSparqlClient:
                         "altLabel": [],
                         "subject": {},
                         "equivalent": [],
-                        "doi": result.get("doi", {}).get("value", ""),
+                        "doi": "",
                     }
+                # A publication carries a single DOI: keep the first non-empty
+                # value found across all binding rows, not only the first row
+                publications[pub]["doi"] = (
+                    publications[pub]["doi"]
+                    or result.get("doi", {}).get("value", "").strip()
+                )
                 # Add or update the contributor data
                 contributor_uri = result.get("contributor", {}).get("value", "")
                 if contributor_uri:
