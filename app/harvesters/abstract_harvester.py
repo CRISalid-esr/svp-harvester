@@ -195,12 +195,12 @@ class AbstractHarvester(ABC):  # pylint: disable=too-many-instance-attributes
                     # 1. if the reference is new,
                     # or 2. if source data have changed
                     # or 3. if the harvester version has changed and fetch enhancements is True
-                    # if (
-                    #     (old_ref is None)
-                    #     or (comparaison_hash != old_ref.hash)
-                    #     or (new_ref_is_enhanced and self.fetch_enhancements)
-                    # ):
-                    await self.converter.convert(raw_data=raw_data, new_ref=new_ref)
+                    if (
+                        (old_ref is None)
+                        or (comparaison_hash != old_ref.hash)
+                        or (new_ref_is_enhanced and self.fetch_enhancements)
+                    ):
+                        await self.converter.convert(raw_data=raw_data, new_ref=new_ref)
                     reference_event_id_and_type: Optional[Tuple[int, str]] = (
                         await self._handle_converted_result(
                             new_ref=new_ref,
