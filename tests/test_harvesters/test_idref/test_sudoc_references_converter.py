@@ -1,3 +1,4 @@
+import dataclasses
 import datetime
 
 import pytest
@@ -332,3 +333,83 @@ async def test_convert_thesis_extracts_nnt_from_rdam_p30135_when_no_bibo_uri_the
         m.page == "http://www.theses.fr/2020UPAST005/abes"
         for m in test_reference.manifestations
     )
+
+
+def _doi_values(reference) -> list[str]:
+    return [
+        identifier.value
+        for identifier in reference.identifiers
+        if identifier.type == ReferenceIdentifier.IdentifierType.DOI.value
+    ]
+
+
+async def test_convert_extracts_doi_from_bibo_doi(sudoc_rdf_result_for_doc_with_doi):
+    """
+    GIVEN a Sudoc RDF result whose document carries a bibo:doi
+    WHEN the convert method is called
+    THEN the reference should have a DOI identifier with this value
+    """
+    converter_under_tests = SudocReferencesConverter(name="sudoc")
+    test_reference = converter_under_tests.build(
+        raw_data=sudoc_rdf_result_for_doc_with_doi,
+        harvester_version=VersionInfo.parse("0.0.0"),
+    )
+    await converter_under_tests.convert(
+        raw_data=sudoc_rdf_result_for_doc_with_doi, new_ref=test_reference
+    )
+
+    assert _doi_values(test_reference) == ["10.1007/978-3-642-41944-7"]
+
+
+async def test_convert_does_not_duplicate_doi_from_rdf_and_sparql(
+    sudoc_rdf_result_for_doc_with_doi,
+):
+    """
+    GIVEN a Sudoc RDF result with a bibo:doi and the same DOI from the IdRef SPARQL result
+    WHEN the convert method is called
+    THEN the reference should have the DOI identifier only once
+    """
+    raw_data = dataclasses.replace(
+        sudoc_rdf_result_for_doc_with_doi,
+        doi="https://doi.org/10.1007/978-3-642-41944-7",
+    )
+    converter_under_tests = SudocReferencesConverter(name="sudoc")
+    test_reference = converter_under_tests.build(
+        raw_data=raw_data, harvester_version=VersionInfo.parse("0.0.0")
+    )
+    await converter_under_tests.convert(raw_data=raw_data, new_ref=test_reference)
+
+    assert _doi_values(test_reference) == ["10.1007/978-3-642-41944-7"]
+
+
+async def test_convert_falls_back_on_sparql_doi(sudoc_rdf_result_for_book):
+    """
+    GIVEN a Sudoc RDF result without bibo:doi and a DOI from the IdRef SPARQL result
+    WHEN the convert method is called
+    THEN the reference should have a DOI identifier with the SPARQL value
+    """
+    raw_data = dataclasses.replace(sudoc_rdf_result_for_book, doi="10.1234/fallback")
+    converter_under_tests = SudocReferencesConverter(name="sudoc")
+    test_reference = converter_under_tests.build(
+        raw_data=raw_data, harvester_version=VersionInfo.parse("0.0.0")
+    )
+    await converter_under_tests.convert(raw_data=raw_data, new_ref=test_reference)
+
+    assert _doi_values(test_reference) == ["10.1234/fallback"]
+
+
+async def test_convert_without_any_doi(sudoc_rdf_result_for_book):
+    """
+    GIVEN a Sudoc RDF result without bibo:doi and no DOI from the IdRef SPARQL result
+    WHEN the convert method is called
+    THEN the reference should have no DOI identifier
+    """
+    converter_under_tests = SudocReferencesConverter(name="sudoc")
+    test_reference = converter_under_tests.build(
+        raw_data=sudoc_rdf_result_for_book, harvester_version=VersionInfo.parse("0.0.0")
+    )
+    await converter_under_tests.convert(
+        raw_data=sudoc_rdf_result_for_book, new_ref=test_reference
+    )
+
+    assert not _doi_values(test_reference)

@@ -2,6 +2,7 @@ import pytest
 from semver import VersionInfo
 
 from app.db.daos.contributor_dao import ContributorDAO
+from app.db.models.reference_identifier import ReferenceIdentifier
 from app.db.session import async_session
 from app.harvesters.idref.idref_basic_references_converter import (
     IdrefBasicReferencesConverter,
@@ -110,3 +111,45 @@ async def test_idref_convert_for_sparql_result(idref_sparql_result_for_doc):
                 and identifier.value == "026675846"
                 for identifier in contributor.identifiers
             )
+
+
+async def test_idref_convert_adds_doi_identifier(idref_sparql_result_for_doc_with_doi):
+    """
+    GIVEN a IdrefBasicReferencesConverter instance and a Idref Sparql result with a DOI
+    WHEN the convert method is called
+    THEN the reference should have a DOI identifier with this value
+    """
+    converter_under_tests = IdrefBasicReferencesConverter(name="idref")
+    test_reference = converter_under_tests.build(
+        raw_data=idref_sparql_result_for_doc_with_doi,
+        harvester_version=VersionInfo.parse("0.0.0"),
+    )
+    await converter_under_tests.convert(
+        raw_data=idref_sparql_result_for_doc_with_doi, new_ref=test_reference
+    )
+
+    assert [
+        identifier.value
+        for identifier in test_reference.identifiers
+        if identifier.type == ReferenceIdentifier.IdentifierType.DOI.value
+    ] == ["10.1234/idref.doc.1"]
+
+
+def test_idref_hash_changes_when_doi_is_added(
+    idref_sparql_result_for_doc, idref_sparql_result_for_doc_with_doi
+):
+    """
+    GIVEN two Idref Sparql results that differ only by their DOI
+    WHEN references are built from them
+    THEN their hashes should differ
+    """
+    converter_under_tests = IdrefBasicReferencesConverter(name="idref")
+    version = VersionInfo.parse("0.0.0")
+    without_doi = converter_under_tests.build(
+        raw_data=idref_sparql_result_for_doc, harvester_version=version
+    )
+    with_doi = converter_under_tests.build(
+        raw_data=idref_sparql_result_for_doc_with_doi, harvester_version=version
+    )
+
+    assert without_doi.hash != with_doi.hash

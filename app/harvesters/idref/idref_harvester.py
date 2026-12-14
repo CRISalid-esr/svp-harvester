@@ -65,7 +65,7 @@ class IdrefHarvester(AbstractHarvester):
         ]
     }
 
-    VERSION: Version = VersionInfo.parse("2.2.0")
+    VERSION: Version = VersionInfo.parse("2.3.0")
 
     class Formatters(Enum):
         """
@@ -285,6 +285,7 @@ class IdrefHarvester(AbstractHarvester):
             payload=pub,
             source_identifier=URIRef(uri),
             formatter_name=self.Formatters.SUDOC_RDF.value,
+            doi=doc.get("doi") or None,
         )
 
     @execution_timer

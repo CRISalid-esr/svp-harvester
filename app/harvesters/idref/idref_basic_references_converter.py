@@ -82,6 +82,13 @@ class IdrefBasicReferencesConverter(AbstractReferencesConverter):
                     value=equivalent, type=ReferenceIdentifier.IdentifierType.URI.value
                 )
             )
+        doi = (dict_payload.get("doi") or "").strip()
+        if doi:
+            new_ref.identifiers.append(
+                ReferenceIdentifier(
+                    value=doi, type=ReferenceIdentifier.IdentifierType.DOI.value
+                )
+            )
 
     def _fetch_issued_date(self, new_ref, dict_payload, uri):
         issued_date = dict_payload.get("date", None)
@@ -103,6 +110,7 @@ class IdrefBasicReferencesConverter(AbstractReferencesConverter):
             HashKey("type"),
             HashKey("altLabel"),
             HashKey("subject"),
+            HashKey("doi"),
         ]
 
     async def get_contributors(self, dict_payload):

@@ -138,6 +138,16 @@ def fixture_sudoc_rdf_result_for_journal(_base_path) -> Graph:
     return _sudoc_rdf_graph_from_file(_base_path, "journal")
 
 
+@pytest.fixture(name="sudoc_rdf_result_for_doc_with_doi")
+def fixture_sudoc_rdf_result_for_doc_with_doi(_base_path) -> RdfResult:
+    """Rdf result from sudoc for a document carrying a bibo:doi"""
+    return RdfResult(
+        payload=_sudoc_rdf_graph_from_file(_base_path, "document_with_doi"),
+        source_identifier=URIRef("http://www.sudoc.fr/176117180/id"),
+        formatter_name=IdrefHarvester.Formatters.SUDOC_RDF.value,
+    )
+
+
 @pytest.fixture(name="sudoc_rdf_graph_for_hash_1")
 def fixture_sudoc_rdf_graph_for_hash_1(_base_path) -> Graph:
     """Rdf graph from sudoc rdf file"""
