@@ -1,0 +1,93 @@
+{
+  "head": {
+    "link": [],
+    "vars": [
+      "pub",
+      "role",
+      "date",
+      "type",
+      "title",
+      "doi"
+    ]
+  },
+  "results": {
+    "distinct": false,
+    "ordered": true,
+    "bindings": [
+      {
+        "pub": {
+          "type": "uri",
+          "value": "http://www.idref.fr/215634608/id"
+        },
+        "role": {
+          "type": "uri",
+          "value": "http://id.loc.gov/vocabulary/relators/aut"
+        },
+        "date": {
+          "type": "literal",
+          "value": "1996"
+        },
+        "type": {
+          "type": "uri",
+          "value": "http://purl.org/ontology/bibo/Thesis"
+        },
+        "title": {
+          "type": "literal",
+          "value": "Insonorisation d'un système de climatisation automobile par contrôle actif du bruit"
+        }
+      },
+      {
+        "pub": {
+          "type": "uri",
+          "value": "http://www.idref.fr/215634608/id"
+        },
+        "role": {
+          "type": "uri",
+          "value": "http://id.loc.gov/vocabulary/relators/aut"
+        },
+        "date": {
+          "type": "literal",
+          "value": "1996"
+        },
+        "type": {
+          "type": "uri",
+          "value": "http://purl.org/ontology/bibo/Thesis"
+        },
+        "title": {
+          "type": "literal",
+          "value": "Insonorisation d'un système de climatisation automobile par contrôle actif du bruit"
+        },
+        "doi": {
+          "type": "literal",
+          "value": "10.1234/second.row"
+        }
+      },
+      {
+        "pub": {
+          "type": "uri",
+          "value": "http://www.idref.fr/215634608/id"
+        },
+        "role": {
+          "type": "uri",
+          "value": "http://id.loc.gov/vocabulary/relators/aut"
+        },
+        "date": {
+          "type": "literal",
+          "value": "1996"
+        },
+        "type": {
+          "type": "uri",
+          "value": "http://purl.org/ontology/bibo/Thesis"
+        },
+        "title": {
+          "type": "literal",
+          "value": "Insonorisation d'un système de climatisation automobile par contrôle actif du bruit"
+        },
+        "doi": {
+          "type": "literal",
+          "value": "10.1234/third.row"
+        }
+      }
+    ]
+  }
+}

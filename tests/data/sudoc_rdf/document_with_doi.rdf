@@ -1,0 +1,27 @@
+<!--ISSN = False-->
+<!-- Trimmed copy of https://www.sudoc.fr/176117180.rdf (contributors removed) -->
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:bibo="http://purl.org/ontology/bibo/" xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:dcterms="http://purl.org/dc/terms/" xmlns:foaf="http://xmlns.com/foaf/0.1/"
+    xmlns:isbd="http://iflastandards.info/ns/isbd/elements/"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+    xmlns:rdau="http://rdaregistry.info/Elements/u/"
+    xmlns:gn="http://www.geonames.org/ontology">
+    <bibo:Document rdf:about="http://www.sudoc.fr/176117180">
+        <foaf:primaryTopic rdf:resource="http://www.sudoc.fr/176117180/id"></foaf:primaryTopic>
+        <dcterms:identifier>176117180</dcterms:identifier>
+        <dcterms:created rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2014-02-05</dcterms:created>
+    </bibo:Document>
+    <bibo:Book rdf:about="http://www.sudoc.fr/176117180/id">
+        <dc:type>Text</dc:type>
+        <dcterms:language rdf:resource="http://lexvo.org/id/iso639-3/eng"></dcterms:language>
+        <gn:countryCode>DE</gn:countryCode>
+        <bibo:isbn13>9783642419447</bibo:isbn13>
+        <bibo:doi>10.1007/978-3-642-41944-7</bibo:doi>
+        <bibo:uri>https://www.doi.org/10.1007/978-3-642-41944-7</bibo:uri>
+        <dc:title>An Introduction to Socio-Finance  / by Jørgen Vitting Andersen, Andrzej Nowak.</dc:title>
+        <dc:date>2013</dc:date>
+        <dc:publisher>Berlin, Heidelberg : Springer Berlin Heidelberg</dc:publisher>
+        <dcterms:abstract>This introductory text is devoted to exposing the underlying nature of price formation in financial markets as a predominantly sociological phenomenon.</dcterms:abstract>
+    </bibo:Book>
+</rdf:RDF>
