@@ -72,6 +72,7 @@ async def test_amqp_message_runs_retrieval_service(
         assert init_args["nullify"] is False
         assert init_args["events"] == []
         assert init_args["mode"] == "interactive"
+        assert register_args["force_recompute"] is False
         # register args is a dict and it as pydantic person under 'entity' key
         assert isinstance(register_args["entity"], Person)
         assert register_args["entity"].name == "Doe, John"
@@ -107,3 +108,25 @@ async def test_amqp_message_runs_retrieval_service_with_parameters(
         assert init_args["nullify"] == ["orcid"]
         assert init_args["events"] == ["updated"]
         assert init_args["mode"] == "batch"
+
+
+@pytest.mark.asyncio
+async def test_amqp_message_passes_force_recompute_to_retrieval_service(
+    message_processor: AMQPMessageProcessor,
+    mock_retrieval_service_init,  # pylint: disable=unused-argument
+    mock_retrieval_service_register,
+    mock_retrieval_service_run,  # pylint: disable=unused-argument
+):
+    """Test that the force_recompute flag is passed to the retrieval service."""
+    payload = (
+        '{"type": "person", '
+        '"fields": {"name": "Doe, John", '
+        '"identifiers": [{"type": "orcid", "value": "0000-0002-1825-0097"}]},'
+        '"force_recompute": true}'
+    )
+    with mock.patch.object(AMQPMessagePublisher, "publish", autospec=True):
+        # pylint: disable=protected-access
+        await message_processor._process_message(payload, "interactive")
+        mock_retrieval_service_register.assert_called_once()
+        _, register_args = mock_retrieval_service_register.call_args
+        assert register_args["force_recompute"] is True
