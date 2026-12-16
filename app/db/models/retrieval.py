@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List
 
-from sqlalchemy import Column, DateTime, Enum, ForeignKey, String
+from sqlalchemy import Boolean, Column, DateTime, Enum, ForeignKey, String, false
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -37,6 +37,13 @@ class Retrieval(Base):
         Enum(MessageMode, native_enum=False, create_constraint=False),
         nullable=False,
         server_default=MessageMode.BATCH,
+    )
+
+    force_recompute: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        server_default=false(),
+        default=False,
     )
 
     timestamp: Mapped[datetime] = Column(DateTime, default=datetime.utcnow)

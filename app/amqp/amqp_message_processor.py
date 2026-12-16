@@ -179,7 +179,10 @@ class AMQPMessageProcessor:
                 mode=mode,
             )
             # Resister a new retrieval in DB
-            retrieval = await service.register(entity=person)
+            retrieval = await service.register(
+                entity=person,
+                force_recompute=bool(json_payload.get("force_recompute", False)),
+            )
             retrieval_id = retrieval.id
             del retrieval
             if reply_expected:

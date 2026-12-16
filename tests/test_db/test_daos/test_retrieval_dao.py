@@ -69,3 +69,43 @@ async def test_create_retrieval_registers_person(
     assert len(person_from_db.identifiers) == 1
     assert person_from_db.identifiers[0].type == "idref"
     assert person_from_db.identifiers[0].value == "123456789"
+
+
+@pytest.mark.asyncio
+async def test_create_retrieval_force_recompute_defaults_to_false(
+        async_session: AsyncSession, person_with_name_and_idref_db_model
+):
+    """
+    Test that force_recompute is stored as False when not provided.
+    :param async_session: async session fixture
+    :param person_with_name_and_idref_db_model: person with name and idref fixture
+    :return: None
+    """
+    dao = RetrievalDAO(async_session)
+    await dao.create_retrieval(person_with_name_and_idref_db_model)
+    await async_session.commit()
+    stmt = select(DbRetrieval).join(DbPerson).where(DbPerson.name == "John Doe")
+    retrieval_from_db = (await async_session.execute(stmt)).unique().scalar_one()
+    await async_session.refresh(retrieval_from_db)
+    assert retrieval_from_db.force_recompute is False
+
+
+@pytest.mark.asyncio
+async def test_create_retrieval_with_force_recompute(
+        async_session: AsyncSession, person_with_name_and_idref_db_model
+):
+    """
+    Test that force_recompute is stored on the retrieval when provided.
+    :param async_session: async session fixture
+    :param person_with_name_and_idref_db_model: person with name and idref fixture
+    :return: None
+    """
+    dao = RetrievalDAO(async_session)
+    await dao.create_retrieval(
+        person_with_name_and_idref_db_model, force_recompute=True
+    )
+    await async_session.commit()
+    stmt = select(DbRetrieval).join(DbPerson).where(DbPerson.name == "John Doe")
+    retrieval_from_db = (await async_session.execute(stmt)).unique().scalar_one()
+    await async_session.refresh(retrieval_from_db)
+    assert retrieval_from_db.force_recompute is True

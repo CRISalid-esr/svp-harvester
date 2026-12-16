@@ -58,6 +58,44 @@ async def test_retrieval_service_returns_retrieval_for_person(
     ) == person_with_name_and_idref.get_identifier("idref")
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("force_recompute", [True, False])
+async def test_retrieval_service_stores_force_recompute(
+    person_with_name_and_idref: Person, force_recompute: bool
+):
+    """
+    GIVEN a retrieval service
+    WHEN registering a person with a force_recompute value
+    THEN the retrieval stores the force_recompute value
+
+    :param person_with_name_and_idref:
+    :param force_recompute: value passed to register
+    :return:
+    """
+    service = RetrievalService()
+    retrieval: Retrieval = await service.register(
+        person_with_name_and_idref, force_recompute=force_recompute
+    )
+    assert retrieval.force_recompute is force_recompute
+
+
+@pytest.mark.asyncio
+async def test_retrieval_service_force_recompute_defaults_to_false(
+    person_with_name_and_idref: Person,
+):
+    """
+    GIVEN a retrieval service
+    WHEN registering a person without force_recompute
+    THEN the retrieval stores force_recompute as False
+
+    :param person_with_name_and_idref:
+    :return:
+    """
+    service = RetrievalService()
+    retrieval: Retrieval = await service.register(person_with_name_and_idref)
+    assert retrieval.force_recompute is False
+
+
 @pytest.fixture(name="mock_hal_harvester_is_relevant")
 def fixture_mock_hal_harvester_is_relevant():
     """Hal harvester mock to detect is_relevant method calls."""

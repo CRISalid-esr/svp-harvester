@@ -113,6 +113,7 @@ async def test_publish_created_reference(
         "harvesting": {
             "identifier_used_type": None,
             "identifier_used_value": None,
+            "force_recompute": False,
         },
     }
 
@@ -126,6 +127,36 @@ async def test_publish_created_reference(
         message=mocked_message.return_value,
         routing_key=expected_sent_message_routing_key,
     )
+
+
+@pytest.mark.asyncio
+async def test_publish_reference_with_force_recompute(
+    test_app,  # pylint: disable=unused-argument
+    async_session: AsyncSession,
+    mocked_message: Mock,
+    mocked_exchange: Exchange,
+    reference_event_db_model,
+):
+    """Test that the retrieval force_recompute flag is echoed in the reference event message."""
+    reference_event_db_model.harvesting.retrieval.force_recompute = True
+    async_session.add(reference_event_db_model)
+    await async_session.commit()
+
+    amqp_message_publisher = AMQPMessagePublisher(mocked_exchange)
+    await amqp_message_publisher.publish(
+        {
+            "type": "ReferenceEvent",
+            "id": reference_event_db_model.id,
+            "state": "created",
+        }
+    )
+    mocked_message.assert_called_once()
+    sent_payload = json.loads(mocked_message.call_args.args[0])
+    assert sent_payload["harvesting"] == {
+        "identifier_used_type": None,
+        "identifier_used_value": None,
+        "force_recompute": True,
+    }
 
 
 @pytest.mark.asyncio
@@ -229,6 +260,7 @@ async def test_publish_created_reference_with_identifier_used(
         "harvesting": {
             "identifier_used_type": "idref",
             "identifier_used_value": "123456789",
+            "force_recompute": False,
         },
     }
     expected_sent_message_routing_key = "event.references.reference.created.batch"

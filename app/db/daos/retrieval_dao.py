@@ -32,6 +32,7 @@ class RetrievalDAO(AbstractDAO):
         entity: Entity,
         event_types: List[ReferenceEvent.Type] = None,
         mode: MessageMode = MessageMode.BATCH,
+        force_recompute: bool = False,
     ) -> Retrieval:
         """
         Create a retrieval for an entity we want to fetch references for
@@ -39,12 +40,15 @@ class RetrievalDAO(AbstractDAO):
         :param entity: the entity we want to fetch references for
         :param event_types: list of event types to fetch
         :param mode: routing mode, "interactive" or "batch"
+        :param force_recompute: if True, the client asks every reference event
+            of this retrieval to be reprocessed, including unchanged ones
         :return: the created retrieval
         """
         retrieval = Retrieval()
         retrieval.entity = entity
         retrieval.event_types = event_types or []
         retrieval.mode = mode
+        retrieval.force_recompute = force_recompute
         self.db_session.add(retrieval)
         return retrieval
 
