@@ -29,6 +29,34 @@ def fixture_idref_pub_converted_1(_base_path) -> dict:
     )
 
 
+@pytest.fixture(name="idref_sparql_result_for_doc_with_doi")
+def fixture_idref_sparql_result_for_doc_with_doi(
+    _base_path,
+) -> SparqlHarvesterRawResult:
+    """Sparql result from idref, carrying a DOI, wrapped in a SparqlHarvesterRawResult"""
+    payload = _idref_sparql_endpoint_json_results_from_file(
+        _base_path, "idref_result_with_idref_doc_with_doi"
+    )
+    return SparqlHarvesterRawResult(
+        source_identifier=payload["uri"],
+        payload=payload,
+        formatter_name=IdrefHarvester.Formatters.IDREF_SPARQL,
+    )
+
+
+@pytest.fixture(name="idref_sparql_endpoint_results_with_doi_not_on_first_row")
+def fixture_idref_sparql_endpoint_results_with_doi_not_on_first_row(
+    _base_path,
+) -> dict:
+    """
+    Idref Sparql endpoint response with several rows for the same publication,
+    the first one without DOI
+    """
+    return _idref_sparql_endpoint_json_results_from_file(
+        _base_path, "idref_result_with_doi_not_on_first_row"
+    )
+
+
 @pytest.fixture(name="idref_pub_converted_2")
 def fixture_idref_pub_converted_2(_base_path) -> dict:
     """

@@ -59,5 +59,6 @@ class AMQPReferenceEventMessageFactory(AbstractAMQPMessageFactory):
                 "harvesting": {
                     "identifier_used_type": harvesting.identifier_used_type,
                     "identifier_used_value": harvesting.identifier_used_value,
+                    "force_recompute": bool(harvesting.retrieval.force_recompute),
                 }
             }

@@ -60,6 +60,8 @@ class SudocReferencesConverter(AbesRDFReferencesConverter):
                 f"Sudoc reference without title: {new_ref.source_identifier}"
             )
 
+        self._add_doi_identifiers(raw_data, new_ref)
+
         self._add_created_date(raw_data.payload, raw_data.source_identifier, new_ref)
         self._add_issued_date(raw_data.payload, raw_data.source_identifier, new_ref)
 
@@ -117,6 +119,37 @@ class SudocReferencesConverter(AbesRDFReferencesConverter):
                         value=value, type=ReferenceIdentifier.IdentifierType.PPN.value
                     )
                     return
+
+    def _add_doi_identifiers(self, raw_data: RdfHarvesterRawResult, new_ref) -> None:
+        """
+        Add DOI identifiers from bibo:doi in the SUDOC RDF.
+        If the RDF has none, fall back on the DOI from the IdRef SPARQL result.
+        """
+        uri = str(raw_data.source_identifier)
+        candidate_uris = [uri]
+        if uri.endswith("/id"):
+            candidate_uris.append(uri[:-3])
+
+        dois = []
+        for u in candidate_uris:
+            for doi in raw_data.payload.objects(URIRef(u), self.RDF_BIBO.doi):
+                value = str(doi).strip()
+                if value and value not in dois:
+                    dois.append(value)
+        if not dois and raw_data.doi and str(raw_data.doi).strip():
+            dois.append(str(raw_data.doi).strip())
+
+        for doi in dois:
+            identifier = ReferenceIdentifier(
+                value=doi, type=ReferenceIdentifier.IdentifierType.DOI.value
+            )
+            # compare normalized values to avoid duplicates
+            if any(
+                existing.type == identifier.type and existing.value == identifier.value
+                for existing in new_ref.identifiers
+            ):
+                continue
+            new_ref.identifiers.append(identifier)
 
     async def _get_book(self, pub_graph, uri) -> Book | None:
         isbn10 = None
@@ -357,4 +390,5 @@ class SudocReferencesConverter(AbesRDFReferencesConverter):
             HashKey(DC.title),
             HashKey(DC.type),
             HashKey(DCTERMS.abstract),
+            HashKey(self.RDF_BIBO.doi),
         ]

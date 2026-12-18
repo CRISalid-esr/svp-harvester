@@ -61,8 +61,17 @@ class RetrievalService:
     async def register(
         self,
         entity: Type[PydanticEntity],
+        force_recompute: bool = False,
     ) -> Retrieval:
-        """Register a new retrieval with the associated entity"""
+        """
+        Register a new retrieval with the associated entity
+
+        :param entity: the entity to retrieve references for
+        :param force_recompute: stored on the retrieval and echoed in every reference event,
+            so that the client reprocesses all references, including unchanged ones.
+            Not a constructor parameter to keep it out of the REST API dependency signature.
+        :return: the registered retrieval
+        """
 
         self._check_entity_declaration_and_nullification(entity)
 
@@ -81,7 +90,10 @@ class RetrievalService:
             async with session.begin():
                 # this will add the new entity to the db if it does not exist
                 self.retrieval = await RetrievalDAO(session).create_retrieval(
-                    self.entity, event_types=self.events or [], mode=self.mode
+                    self.entity,
+                    event_types=self.events or [],
+                    mode=self.mode,
+                    force_recompute=force_recompute,
                 )
         return self.retrieval
 
