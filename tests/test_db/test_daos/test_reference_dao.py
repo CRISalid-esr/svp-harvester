@@ -6,9 +6,60 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.daos.reference_dao import ReferenceDAO
 from app.db.models.harvesting import Harvesting
+from app.db.models.person import Person
 from app.db.models.reference import Reference as DbReference
 from app.db.models.reference_event import ReferenceEvent
 from app.db.models.title import Title
+
+
+@pytest.mark.parametrize(
+    "text_search,person_name,match",
+    [
+        ("aStRo", None, True),
+        ("dOE", None, True),
+        ("HN-DO", None, True),
+        ("", "dOE jOHn", True),
+        ("", None, True),
+        ("unrelated", None, False),
+        ("astro", "another person", False),
+    ],
+)
+@pytest.mark.asyncio
+async def test_publication_search_ignores_case(
+    async_session: AsyncSession,
+    hal_harvesting_db_model_id_hal_s: Harvesting,
+    text_search: str,
+    person_name: str | None,
+    match: bool,
+):
+    """Match partial titles, names and identifiers without ignoring other filters."""
+    harvesting = hal_harvesting_db_model_id_hal_s
+    reference = DbReference(
+        source_identifier="publication",
+        harvester=harvesting.harvester,
+        hash="hash1",
+        version=0,
+        titles=[Title(value="An Introduction to Astronomy", language="en")],
+    )
+    event = ReferenceEvent(
+        type=ReferenceEvent.Type.CREATED.value,
+        reference=reference,
+        harvesting=harvesting,
+    )
+    async_session.add(event)
+    await async_session.commit()
+
+    rows = await ReferenceDAO(async_session).get_references_summary(
+        text_search=text_search,
+        filter_harvester={
+            "harvester": [harvesting.harvester],
+            "event_types": [event.type],
+            "nullify": [],
+        },
+        date_interval=(None, None),
+        entity=Person(name=person_name) if person_name else None,
+    )
+    assert [row.id for row in rows] == ([reference.id] if match else [])
 
 
 @pytest.mark.asyncio

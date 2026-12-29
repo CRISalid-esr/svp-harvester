@@ -158,7 +158,7 @@ class ReferenceDAO(AbstractDAO):
         if entity and entity.name:
             names = split_string(entity.name)
             query = query.filter(
-                and_(*[entity_id.c.name.like(f"%{name}%") for name in names])
+                and_(*[entity_id.c.name.ilike(f"%{name}%") for name in names])
             )
         if date_start:
             query = query.where(Harvesting.timestamp >= date_start)
@@ -219,9 +219,9 @@ class ReferenceDAO(AbstractDAO):
             return query
         return query.filter(
             or_(
-                Entity.name.like(f"%{text_search}%"),
-                Identifier.value.like(f"%{text_search}%"),
-                Title.value.like(f"%{text_search}%"),
+                Entity.name.ilike(f"%{text_search}%"),
+                Identifier.value.ilike(f"%{text_search}%"),
+                Title.value.ilike(f"%{text_search}%"),
             )
         )
 
