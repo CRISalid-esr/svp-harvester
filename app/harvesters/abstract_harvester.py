@@ -46,6 +46,9 @@ class AbstractHarvester(ABC):  # pylint: disable=too-many-instance-attributes
         self.entity_identifier_used: Optional[tuple[str, str]] = None
         self.event_types: list[ReferenceEvent.Type] = []
         self.fetch_enhancements: bool = True
+        # Source identifiers of records still listed by the platform
+        # but whose content could not be fetched: they must not be seen as deleted
+        self.failed_source_identifiers: set[str] = set()
 
     def set_result_queue(self, result_queue: Queue):
         """
@@ -330,6 +333,7 @@ class AbstractHarvester(ABC):  # pylint: disable=too-many-instance-attributes
             ref_id
             for ref_id, source_id in previous_reference_ids_and_source_ids
             if source_id not in existing_reference_identifiers
+            and source_id not in self.failed_source_identifiers
         ]
         for reference_id in deleted_references_ids:
             reference_event = await references_recorder.register_deletion(
