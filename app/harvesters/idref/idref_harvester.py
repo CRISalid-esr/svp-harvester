@@ -106,6 +106,7 @@ class IdrefHarvester(AbstractHarvester):
             builder.set_subject_type(QueryBuilder.SubjectType.PERSON)
             builder.set_query(idref_query_parameter, identifier_value)
         pending_queries = set()
+        query_uris: dict[asyncio.Task, str] = {}
         num_sudoc_waiting_queries = 0
 
         if self.SUDOC_ENABLED:
@@ -123,7 +124,9 @@ class IdrefHarvester(AbstractHarvester):
                 # Temporary semi-sequential implementation
                 # Sudoc server does not support parallel querying beyond 5 parallel requests
                 # See issue #251
-                pending_queries.add(asyncio.create_task(coro))
+                query = asyncio.create_task(coro)
+                query_uris[query] = doc["uri"]
+                pending_queries.add(query)
                 if doc["secondary_source"] == IdrefSparqlClient.DataSources.SUDOC.value:
                     num_sudoc_waiting_queries += 1
                 if num_sudoc_waiting_queries >= self.MAX_SUDOC_PARALLELISM:
@@ -133,32 +136,20 @@ class IdrefHarvester(AbstractHarvester):
                             pending_queries, return_when=asyncio.ALL_COMPLETED
                         )
                         for query in done_queries:
-                            pub = None
-                            exception = query.exception()
-                            if isinstance(
-                                exception,
-                                (ExternalEndpointFailure, UnexpectedFormatException),
-                            ):
-                                await self.handle_error(exception)
-                            else:
-                                pub = query.result()
+                            pub = await self._secondary_query_result(
+                                query, query_uris.pop(query)
+                            )
                             if pub:
                                 yield pub
             # process remaining queries
             while pending_queries:
-                pub = None
                 done_queries, pending_queries = await asyncio.wait(
                     pending_queries, return_when=asyncio.FIRST_COMPLETED
                 )
                 for query in done_queries:
-                    exception = query.exception()
-                    if isinstance(
-                        exception,
-                        (ExternalEndpointFailure, UnexpectedFormatException),
-                    ):
-                        await self.handle_error(exception)
-                    else:
-                        pub = query.result()
+                    pub = await self._secondary_query_result(
+                        query, query_uris.pop(query)
+                    )
                     if pub:
                         yield pub
         else:
@@ -173,23 +164,37 @@ class IdrefHarvester(AbstractHarvester):
                         f"No harvester available for source {doc['secondary_source']}"
                     )
                     continue
-                pending_queries.add(asyncio.create_task(coro))
+                query = asyncio.create_task(coro)
+                query_uris[query] = doc["uri"]
+                pending_queries.add(query)
                 while pending_queries:
-                    pub = None
                     done_queries, pending_queries = await asyncio.wait(
                         pending_queries, return_when=asyncio.FIRST_COMPLETED
                     )
                     for query in done_queries:
-                        exception = query.exception()
-                        if isinstance(
-                            exception,
-                            (ExternalEndpointFailure, UnexpectedFormatException),
-                        ):
-                            await self.handle_error(exception)
-                        else:
-                            pub = query.result()
+                        pub = await self._secondary_query_result(
+                            query, query_uris.pop(query)
+                        )
                         if pub:
                             yield pub
+
+    async def _secondary_query_result(
+        self, query: asyncio.Task, uri: str
+    ) -> RawResult | None:
+        """
+        Return the result of a completed secondary query. If the secondary source failed,
+        report the error and remember that the publication is still listed by IdRef.
+
+        :param query: the completed query
+        :param uri: the uri of the publication, used as source identifier
+        :return: the publication details or None if the secondary source failed
+        """
+        exception = query.exception()
+        if isinstance(exception, (ExternalEndpointFailure, UnexpectedFormatException)):
+            self.failed_source_identifiers.add(uri)
+            await self.handle_error(exception)
+            return None
+        return query.result()
 
     def _secondary_query_process(self, doc: dict):
         coro = None
